@@ -323,6 +323,11 @@ namespace ChaosMod
                     ItsComing("Screenshot");
                     SteamScreenshots.TriggerScreenshot();
                     break;
+
+                case Events.SecondPersonCamera:
+                    ItsComing("2nd Person Camera");
+                    StartCoroutine(SecondPersonCamera(15f));
+                    break;
             }
         }
 
@@ -848,6 +853,40 @@ namespace ChaosMod
             NoShipBrakePatch.Disabled = false;
         }
 
+        private IEnumerator SecondPersonCamera(float seconds) // try not to throw up from this code
+        {
+            Vector3 player = Locator.GetPlayerTransform().position;
+            CharacterDialogueTree person = FindObjectsOfType<CharacterDialogueTree>() // find anyone that talks
+                .Where(talker => !new[] { "", "SIGN", "RECORDING" }.Contains(Traverse.Create(talker).Field("_characterName").GetValue<string>() ?? "")) // confirm that they talk (i think)
+                .OrderBy(talker => (talker.transform.position - player).sqrMagnitude) // are they close
+                .FirstOrDefault();
+            if (person == null) yield break;
+
+            Transform face = Traverse.Create(person).Field("_attentionPoint").GetValue<Transform>(); // find their face so we can plaster our camera onto it
+            Camera cam = Locator.GetPlayerCamera().mainCamera;
+            Vector3 position = Vector3.zero;
+            Quaternion rotation = Quaternion.identity;
+
+            Camera.CameraCallback attach = rendering =>
+            {
+                if (rendering != cam || face == null) return;
+                position = cam.transform.position;
+                rotation = cam.transform.rotation;
+                cam.transform.SetPositionAndRotation(face.position + person.transform.forward * 0.35f, person.transform.rotation);
+            };
+
+            Camera.CameraCallback detach = rendering =>
+            {
+                if (rendering == cam && face != null) cam.transform.SetPositionAndRotation(position, rotation);
+            };
+
+            Camera.onPreCull += attach;
+            Camera.onPostRender += detach;
+            yield return new WaitForSecondsRealtime(seconds);
+            Camera.onPreCull -= attach;
+            Camera.onPostRender -= detach;
+        }
+
         public void Start()
         {
             var os = SystemInfo.operatingSystemFamily;
@@ -948,7 +987,7 @@ namespace ChaosMod
         public void OnDiedBeforeLoop()
         {
             UI.Remove("hehehe");
-            UILabel hehe = UI.Label("hehehe", "☠☠☠☠☠☠☠☠☠☠☠☠☠☠☠☠☠☠☠☠☠☠", Anchor.TopCenter, 0, 0); // it doesnt work but thats a mystery for later
+            //UILabel hehe = UI.Label("hehehe", "☠☠☠☠☠☠☠☠☠☠☠☠☠☠☠☠☠☠☠☠☠☠", Anchor.TopCenter, 0, 0); // it doesnt work but thats a mystery for later
         }
     }
 
@@ -990,6 +1029,7 @@ namespace ChaosMod
         ScrambledHUDs,
         NoBrakes,
         Screenshot, // this shit has a 1/1000 chance of actually working, why? i dont know
+        SecondPersonCamera,
     }
 
     [HarmonyPatch(typeof(SandLevelController), "FixedUpdate")]

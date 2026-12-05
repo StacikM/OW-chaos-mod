@@ -45,6 +45,7 @@ Inspired by GTA 5 mod Chaos Mod
 - Scrambled HUDs
 - No Brakes
 - Screenshot (kinda broken)
+- 2nd Person Camera (your camera gets set to the nearest NPC)
 
 ## FAQ
 ### How do I disable a event thats not in settings
