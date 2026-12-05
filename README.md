@@ -63,6 +63,10 @@ Not yet, im too lazy lmao (but it will come in a future update)
 ### Is ChaosMod active during the end of the game
 Its mostly disabled
 
+## Streaming instructions
+- Record your ENTIRE screen and not Outer Wilds only. Make sure you don't have any private windows in the background that you wouldn't like to show on stream.
+- Make sure to put the name of the mod either in the stream name or the description
+
 ## Credits
 [Stacik](https://github.com/StacikM) - Creator and owner of the mod
 
