@@ -325,8 +325,21 @@ namespace ChaosMod
                     break;
 
                 case Events.SecondPersonCamera:
-                    ItsComing("2nd Person Camera");
+                    ItsComing("2nd Person Camera (15s)");
                     StartCoroutine(SecondPersonCamera(15f));
+                    break;
+
+                case Events.Noclip:
+                    ItsComing("Noclip (7s)");
+                    StartCoroutine(NoclipEvent(7f));
+                    break;
+
+                case Events.RandomDialogue:
+                    ItsComing("Random Dialogue");
+                    if (PlayerState.InConversation()) return;
+                    CharacterDialogueTree[] talkers = FindObjectsOfType<CharacterDialogueTree>();
+                    if (talkers.Length == 0) return;
+                    talkers[UnityEngine.Random.Range(0, talkers.Length)].StartConversation();
                     break;
             }
         }
@@ -852,7 +865,6 @@ namespace ChaosMod
             yield return new WaitForSeconds(seconds);
             NoShipBrakePatch.Disabled = false;
         }
-
         private IEnumerator SecondPersonCamera(float seconds) // try not to throw up from this code
         {
             Vector3 player = Locator.GetPlayerTransform().position;
@@ -886,7 +898,12 @@ namespace ChaosMod
             Camera.onPreCull -= attach;
             Camera.onPostRender -= detach;
         }
-
+        IEnumerator NoclipEvent(float seconds)
+        {
+            Locator.GetPlayerBody().DisableCollisionDetection();
+            yield return new WaitForSeconds(seconds);
+            Locator.GetPlayerBody().EnableCollisionDetection();
+        }
         public void Start()
         {
             var os = SystemInfo.operatingSystemFamily;
@@ -1030,6 +1047,8 @@ namespace ChaosMod
         NoBrakes,
         Screenshot, // this shit has a 1/1000 chance of actually working, why? i dont know
         SecondPersonCamera,
+        Noclip,
+        RandomDialogue,
     }
 
     [HarmonyPatch(typeof(SandLevelController), "FixedUpdate")]

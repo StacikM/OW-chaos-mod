@@ -46,6 +46,8 @@ Inspired by GTA 5 mod Chaos Mod
 - No Brakes
 - Screenshot (kinda broken)
 - 2nd Person Camera (your camera gets set to the nearest NPC)
+- Noclip
+- Random Dialogue
 
 ## FAQ
 ### How do I disable a event thats not in settings
