@@ -341,6 +341,11 @@ namespace ChaosMod
                     if (talkers.Length == 0) return;
                     talkers[UnityEngine.Random.Range(0, talkers.Length)].StartConversation();
                     break;
+
+                case Events.TeleportToSeat:
+                    ItsComing("Teleport To Seat");
+                    StartCoroutine(TeleportToSeat());
+                    break;
             }
         }
 
@@ -904,6 +909,20 @@ namespace ChaosMod
             yield return new WaitForSeconds(seconds);
             Locator.GetPlayerBody().EnableCollisionDetection();
         }
+        private IEnumerator TeleportToSeat()
+        {
+            ShipCockpitController cockpit = FindObjectOfType<ShipCockpitController>();
+            if (cockpit == null || PlayerState.AtFlightConsole() || PlayerState.InConversation() || PlayerState.IsInsideTheEye()) yield break;
+
+            Transform seat = Traverse.Create(cockpit).Field("_playerAttachPoint").GetValue<PlayerAttachPoint>().transform;
+            OWRigidbody player = Locator.GetPlayerBody();
+
+            player.WarpToPositionRotation(seat.position, seat.rotation);
+            player.SetVelocity(Locator.GetShipBody().GetPointVelocity(seat.position));
+            yield return new WaitForFixedUpdate();
+
+            Traverse.Create(cockpit).Method("OnPressInteract").GetValue();
+        }
         public void Start()
         {
             var os = SystemInfo.operatingSystemFamily;
@@ -1049,6 +1068,7 @@ namespace ChaosMod
         SecondPersonCamera,
         Noclip,
         RandomDialogue,
+        TeleportToSeat,
     }
 
     [HarmonyPatch(typeof(SandLevelController), "FixedUpdate")]
